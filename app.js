@@ -196,6 +196,7 @@ function disegnaLista() {
   lista.replaceChildren();
   osservaMiniature.disconnect();
 
+  disegnaBarraCartelle();
   $('filtriAttivi').replaceChildren(...(filtro.cestino
     ? [el('button', { class: 'chip', onclick: () => { filtro.cestino = false; aggiornaFiltri(); } }, '🗑 ' + t('cestino') + ' ×'),
       el('button', { class: 'chip', onclick: svuotaCestino }, t('svuotaCestino'))]
@@ -226,8 +227,23 @@ function disegnaLista() {
   }
   const tot = filtro.cestino ? S.cestino.length : S.documenti.length;
   $('conteggio').textContent = visibili.length === tot
-    ? t(filtro.cestino ? 'nCestino' : 'nDocumenti', { n: tot })
+    ? t(filtro.cestino ? 'nCestino' : tot === 1 ? 'unDocumento' : 'nDocumenti', { n: tot })
     : t(filtro.cestino ? 'nDiTotCestino' : 'nDiTot', { n: visibili.length, tot });
+}
+
+// barra delle cartelle (iPhone): sempre visibile sopra l'elenco
+function disegnaBarraCartelle() {
+  const conta = {};
+  for (const d of S.documenti) conta[d.cartella] = (conta[d.cartella] || 0) + 1;
+  const chip = (nome, n, attiva, onclick, classe = '') =>
+    el('button', { class: 'cart' + (attiva ? ' attiva' : '') + classe, onclick }, nome, n !== null ? el('span', { class: 'n' }, n) : null);
+  const b = $('barraCartelle');
+  b.replaceChildren(
+    chip('🗂 ' + t('tutti'), S.documenti.length, !filtro.cartella && !filtro.cestino, () => { filtro.cartella = null; filtro.cestino = false; aggiornaFiltri(); }),
+    ...S.cartelle.map((c) => chip((c === S.cartellaDefault ? '📥 ' : '📁 ') + c, conta[c] || 0, filtro.cartella === c && !filtro.cestino,
+      () => { filtro.cartella = c; filtro.cestino = false; aggiornaFiltri(); })),
+    chip('＋ ' + t('nuova'), null, false, nuovaCartella, ' nuova'));
+  b.querySelector('.attiva')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 // miniatura della prima pagina: creata una volta sola e salvata
@@ -301,6 +317,9 @@ function riempiIspettore(d) {
   sel.replaceChildren(...cartelle.map((c) => el('option', { value: c, selected: c === d.cartella }, c)),
     el('option', { value: '__nuova__' }, t('nuovaCartellaOpzione')));
   editorDettaglio.imposta(d.tag);
+  $('spostaNome').textContent = d.cartella;
+  $('spostaSel').replaceChildren(...[...sel.options].map((o) => el('option', { value: o.value, selected: o.selected }, o.textContent)));
+  $('sposta').hidden = nelCestino;
   for (const id of ['fTitolo', 'fData', 'fCartella']) $(id).disabled = nelCestino;
   $('fTag').style.pointerEvents = nelCestino ? 'none' : '';
   $('azioniNormali').hidden = nelCestino;
@@ -433,14 +452,17 @@ async function salva(n, campi, messaggio = t('salvato')) {
 $('fTitolo').addEventListener('change', (e) => salva(selez, { titolo: e.target.value }));
 $('fTitolo').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 $('fData').addEventListener('change', (e) => { if (e.target.value) salva(selez, { data: e.target.value }, t('dataCambiata')); });
-$('fCartella').addEventListener('change', async (e) => {
+async function cambiaCartella(e) {
   let c = e.target.value;
   if (c === '__nuova__') {
     c = prompt(t('chiediNuovaCartella'));
-    if (!c) { riempiIspettore(trova(selez)); return; }
+    if (!c || !c.trim()) { riempiIspettore(trova(selez)); return; }
   }
-  salva(selez, { cartella: c }, t('spostatoIn', { nome: c }));
-});
+  if (filtro.cartella && filtro.cartella !== c.trim()) filtro.cartella = c.trim(); // segui il documento nella nuova cartella
+  await salva(selez, { cartella: c.trim() }, t('spostatoIn', { nome: c.trim() }));
+}
+$('fCartella').addEventListener('change', cambiaCartella);
+$('spostaSel').addEventListener('change', cambiaCartella);
 
 function prossimoDopo(n) {
   const i = visibili.findIndex((x) => x.numero === n);
@@ -525,7 +547,8 @@ function apriImporta(fileIniziali = []) {
   $('dTitolo').value = '';
   editorImporta.imposta([...filtro.tag]);
   const pref = filtro.cartella || S.cartellaDefault;
-  $('dCartella').replaceChildren(...S.cartelle.map((c) => el('option', { value: c, selected: c === pref }, c)));
+  $('dCartella').replaceChildren(...S.cartelle.map((c) => el('option', { value: c, selected: c === pref }, c)),
+    el('option', { value: '__nuova__' }, t('nuovaCartellaOpzione')));
   aggiungiAllaCoda(fileIniziali);
   $('dlg').showModal();
 }
@@ -559,6 +582,14 @@ function disegnaCoda() {
 $('inPdf').addEventListener('change', (e) => { aggiungiAllaCoda([...e.target.files]); e.target.value = ''; });
 $('inFoto').addEventListener('change', (e) => { aggiungiAllaCoda([...e.target.files]); e.target.value = ''; });
 $('apriImporta').onclick = () => apriImporta();
+$('dCartella').addEventListener('change', (e) => {
+  if (e.target.value !== '__nuova__') return;
+  const c = (prompt(t('chiediNuovaCartella')) || '').trim();
+  const sel = e.target;
+  if (!c) { sel.value = filtro.cartella || S.cartellaDefault; return; }
+  if (![...sel.options].some((o) => o.value === c)) sel.insertBefore(el('option', { value: c }, c), sel.lastElementChild);
+  sel.value = c;
+});
 
 $('dlgForm').addEventListener('submit', async (e) => {
   if (e.submitter?.value !== 'ok') { coda = []; return; }

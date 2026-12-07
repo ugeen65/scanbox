@@ -145,6 +145,25 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .btn-ico { border: 0; background: none; padding: 6px 8px; border-radius: 6px; font-size: 16px; line-height: 1; }
 .btn-ico:hover { background: var(--barra-2); }
 .solo-mobile { display: none !important; }
+.barra-cartelle {
+  display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; border-bottom: 1px solid var(--linea);
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.barra-cartelle::-webkit-scrollbar { display: none; }
+.cart {
+  flex: none; border: 1px solid var(--linea); background: var(--sfondo); border-radius: 999px;
+  padding: 6px 12px; font-size: 14px; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center;
+}
+.cart .n { color: var(--testo-2); font-size: 12px; }
+.cart.attiva { background: var(--accento); border-color: var(--accento); color: #fff; font-weight: 600; }
+.cart.attiva .n { color: rgba(255,255,255,.8); }
+.cart.nuova { border-style: dashed; color: var(--accento); }
+.sposta {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; max-width: 55%;
+  border: 1px solid var(--linea); background: var(--sfondo); border-radius: 8px; padding: 5px 10px; font-size: 14px;
+}
+.sposta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sposta select { position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 16px; }
 .filtri-attivi { padding: 6px 12px 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .filtri-attivi:empty { display: none; }
 .lista { overflow-y: auto; flex: 1; }
@@ -291,6 +310,7 @@ body.trascina .tendina { display: grid; }
   .elenco-testa > button { flex: none; }
   .vuoto { white-space: pre-line; overflow-wrap: anywhere; }
   .solo-mobile { display: inline-flex !important; }
+  .barra-cartelle.solo-mobile { display: flex !important; flex: none; }
   .solo-desktop { display: none !important; }
   .laterale {
     position: fixed; inset: 0 auto 0 0; width: min(300px, 85vw); z-index: 40;
@@ -331,6 +351,7 @@ body.trascina .tendina { display: grid; }
       <input class="cerca" id="cerca" type="search" data-t-ph="cerca" autocomplete="off">
       <button class="btn primario" id="apriImporta" data-t-title="aggiungiTitolo">＋</button>
     </div>
+    <div class="barra-cartelle solo-mobile" id="barraCartelle"></div>
     <div class="filtri-attivi" id="filtriAttivi"></div>
     <div class="lista" id="lista"></div>
     <div class="conteggio" id="conteggio"></div>
@@ -376,6 +397,7 @@ body.trascina .tendina { display: grid; }
         <span class="spazio"></span>
         <span class="pag" id="pagInfo"></span>
         <span class="spazio"></span>
+        <label class="sposta" id="sposta" data-t-title="spostaIn">📁 <span id="spostaNome"></span><select id="spostaSel"></select></label>
         <button class="btn-ico" id="ruota" data-t-title="ruota">↻</button>
       </div>
       <div class="visore" id="visore"></div>
