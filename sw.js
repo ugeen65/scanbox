@@ -1,7 +1,7 @@
 // ScanBox — SPDX-License-Identifier: GPL-3.0-or-later
 // Fa funzionare l'app anche senza Internet: tiene in memoria i suoi file.
 // Quando pubblichi una nuova versione, cambia il numero qui sotto (scanbox-v1 -> scanbox-v2).
-const CACHE = 'scanbox-v4';
+const CACHE = 'scanbox-v5';
 const FILE = [
   './', './index.html', './app.js', './db.js', './testi.js', './manifest.webmanifest',
   './icona.svg', './icona-180.png', './icona-192.png', './icona-512.png',

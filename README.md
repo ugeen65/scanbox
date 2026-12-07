@@ -31,7 +31,7 @@ It is a web app that you install on the iPhone Home Screen. It works offline, an
 - **Swipe** a document in the list: right to move it to a folder (or create a new one), left to delete it.
 - **Photograph pages** one at a time: they become a single PDF. The *Enhance* option
   turns the photo into a clean black & white page, like a photocopy.
-- **Import PDFs** from Files, for example a scan made with the iOS Notes or Files scanner.
+- **Scan with Apple Preview** (iOS 26) or the Files/Notes scanner, then pick the PDF in ScanBox (＋ → *Preview scan*): the app explains the steps.
 - **Share / Save**: send a PDF by mail or messages, or save it to Files, already correctly named.
 - **Trash**: deleted documents can be restored until you empty it.
 - **ZIP backup** with folders and renamed PDFs, plus a small index with titles and tags.
@@ -102,7 +102,7 @@ Internet e **i tuoi documenti non escono mai dal telefono**.
 - **Scorri** un documento nell'elenco: verso destra per spostarlo in una cartella (o crearne una nuova), verso sinistra per eliminarlo.
 - **Fotografi le pagine** una alla volta e diventano un unico PDF. L'opzione *Migliora*
   rende la foto una pagina pulita in bianco e nero, come una fotocopia.
-- **Importi PDF** da File, per esempio una scansione fatta con l'app Note o File.
+- **Scansioni con Anteprima** (iOS 26) o con lo scanner di File/Note, poi scegli il PDF in ScanBox (＋ → *Scansione di Anteprima*): l'app ti spiega i passi.
 - **Condividi / Salva**: mandi il PDF per mail o messaggio, o lo salvi in File, già col nome giusto.
 - **Cestino**: i documenti eliminati si recuperano finché non lo svuoti.
 - **Backup in ZIP** con le cartelle e i PDF rinominati, più un indice con titoli e tag.

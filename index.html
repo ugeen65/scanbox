@@ -290,13 +290,18 @@ dialog { overflow-x: hidden; }
   min-height: 36px;
 }
 .dlg-corpo .editor-tag { border-color: var(--linea); }
-.sorgenti { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.sorgenti { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .sorgente {
   border: 1.5px dashed var(--linea); border-radius: 10px; padding: 16px 8px;
   display: grid; place-items: center; gap: 4px; text-align: center; background: var(--barra);
   font-weight: 600;
 }
-.sorgente small { font-weight: 400; color: var(--testo-2); }
+.sorgente small { font-weight: 400; color: var(--testo-2); font-size: 11.5px; line-height: 1.25; }
+.sorgente { font-size: 14px; padding: 14px 6px; line-height: 1.2; }
+.come-anteprima { font-size: 13px; color: var(--testo-2); }
+.come-anteprima summary { cursor: pointer; color: var(--accento); }
+.come-anteprima ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 3px; }
+.come-anteprima b { color: var(--testo); }
 .sorgente .grande { font-size: 26px; }
 .sorgente:hover { border-color: var(--accento); }
 .coda { display: grid; gap: 4px; max-height: 150px; overflow-y: auto; }
@@ -432,10 +437,22 @@ body.trascina .tendina { display: grid; }
           <input type="file" id="inFoto" accept="image/*" capture="environment" hidden>
         </label>
         <label class="sorgente">
+          <span class="grande">🖨</span><span data-t="anteprima"></span><small data-t="anteprimaSotto"></small>
+          <input type="file" id="inAnteprima" accept="application/pdf,.pdf" multiple hidden>
+        </label>
+        <label class="sorgente">
           <span class="grande">📄</span><span data-t="scegli"></span><small data-t="scegliSotto"></small>
           <input type="file" id="inPdf" accept="application/pdf,.pdf,image/*" multiple hidden>
         </label>
       </div>
+      <details class="come-anteprima">
+        <summary data-t="comeAnteprima"></summary>
+        <ol>
+          <li data-t-html="anteprima1"></li>
+          <li data-t-html="anteprima2"></li>
+          <li data-t-html="anteprima3"></li>
+        </ol>
+      </details>
       <div class="coda" id="coda"></div>
       <label class="spunta" id="rigaMigliora"><input type="checkbox" id="dMigliora" checked> <span data-t="migliora"></span></label>
       <div class="r"><label for="dData" data-t="data"></label><input type="date" id="dData" required></div>

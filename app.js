@@ -672,6 +672,7 @@ function disegnaCoda() {
 
 $('inPdf').addEventListener('change', (e) => { aggiungiAllaCoda([...e.target.files]); e.target.value = ''; });
 $('inFoto').addEventListener('change', (e) => { aggiungiAllaCoda([...e.target.files]); e.target.value = ''; });
+$('inAnteprima').addEventListener('change', (e) => { aggiungiAllaCoda([...e.target.files]); e.target.value = ''; });
 $('apriImporta').onclick = () => apriImporta();
 $('dCartella').addEventListener('change', (e) => {
   if (e.target.value !== '__nuova__') return;
