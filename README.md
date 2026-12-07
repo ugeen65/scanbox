@@ -28,6 +28,7 @@ It is a web app that you install on the iPhone Home Screen. It works offline, an
 - **Automatic file names**: every document is named after its date plus a progressive
   number that is never reused, e.g. `2026-11-21_0002.pdf`.
 - **Folders and tags**, with search by title, tag, date or number.
+- **Swipe** a document in the list: right to move it to a folder (or create a new one), left to delete it.
 - **Photograph pages** one at a time: they become a single PDF. The *Enhance* option
   turns the photo into a clean black & white page, like a photocopy.
 - **Import PDFs** from Files, for example a scan made with the iOS Notes or Files scanner.
@@ -40,11 +41,11 @@ It is a web app that you install on the iPhone Home Screen. It works offline, an
 
 ### Install on iPhone
 
-1. Open **https://ugeen65.github.io/scanbox/** in **Safari**.
-2. Tap **Share → Add to Home Screen**.
+1. Open **https://ugeen65.github.io/scanbox/** in your browser (Safari, Firefox, Chrome, Edge…).
+2. Tap **Share → Add to Home Screen** (in Firefox and Chrome the Share button is in the menu or address bar).
 3. Always open ScanBox **from the Home Screen icon**.
 
-> **Important.** The app opened from the icon and the same page opened in Safari keep
+> **Important.** The app opened from the icon and the same page opened in the browser keep
 > separate archives. If you remove the icon from the Home Screen, iOS deletes its data
 > too. Make a backup (☰ → *Backup & transfer*) and keep the ZIP in iCloud Drive.
 > ScanBox reminds you if your last backup is older than 30 days.
@@ -98,6 +99,7 @@ Internet e **i tuoi documenti non escono mai dal telefono**.
 - **Nomi automatici**: ogni documento prende come nome la sua data più un numero
   progressivo che non si ripete mai, per esempio `2026-11-21_0002.pdf`.
 - **Cartelle e tag**, con ricerca per titolo, tag, data o numero.
+- **Scorri** un documento nell'elenco: verso destra per spostarlo in una cartella (o crearne una nuova), verso sinistra per eliminarlo.
 - **Fotografi le pagine** una alla volta e diventano un unico PDF. L'opzione *Migliora*
   rende la foto una pagina pulita in bianco e nero, come una fotocopia.
 - **Importi PDF** da File, per esempio una scansione fatta con l'app Note o File.
@@ -110,11 +112,11 @@ Internet e **i tuoi documenti non escono mai dal telefono**.
 
 ### Installazione sull'iPhone
 
-1. Apri **https://ugeen65.github.io/scanbox/** in **Safari**.
-2. Tocca **Condividi → Aggiungi alla schermata Home**.
+1. Apri **https://ugeen65.github.io/scanbox/** nel tuo browser (Firefox, Chrome, Safari, Edge…).
+2. Tocca **Condividi → Aggiungi alla schermata Home** (in Firefox e Chrome il pulsante Condividi è nel menu o nella barra dell'indirizzo).
 3. Apri ScanBox **sempre dall'icona**.
 
-> **Importante.** L'app aperta dall'icona e la stessa pagina aperta in Safari hanno
+> **Importante.** L'app aperta dall'icona e la stessa pagina aperta nel browser hanno
 > archivi separati. Se elimini l'icona dalla schermata Home, iOS cancella anche i suoi dati.
 > Fai il backup (☰ → *Backup e trasferimento*) e tieni lo ZIP in iCloud Drive.
 > ScanBox te lo ricorda se l'ultimo backup ha più di 30 giorni.

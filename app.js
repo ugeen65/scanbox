@@ -221,7 +221,7 @@ function disegnaLista() {
       el('div', { class: 'sotto' }, `${dataBella(d.data)} · ${filtro.cartella ? kb(d.dimensione) : d.cartella}`),
       d.tag.length ? el('div', { class: 'chips' }, d.tag.map((tg) => el('span', { class: 'chip' }, tg))) : null));
     riga.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/x-doc', String(d.numero)); e.dataTransfer.effectAllowed = 'move'; });
-    lista.append(riga);
+    lista.append(scorrevole(riga, d));
     if (d.miniatura) mini.replaceChildren(el('img', { src: d.miniatura, alt: '' }));
     else osservaMiniature.observe(mini);
   }
@@ -229,6 +229,97 @@ function disegnaLista() {
   $('conteggio').textContent = visibili.length === tot
     ? t(filtro.cestino ? 'nCestino' : tot === 1 ? 'unDocumento' : 'nDocumenti', { n: tot })
     : t(filtro.cestino ? 'nDiTotCestino' : 'nDiTot', { n: visibili.length, tot });
+}
+
+// ------------------------------------------------------------------ swipe sulle righe
+// a destra: scegli la cartella (nel cestino: ripristina) · a sinistra: elimina (nel cestino: per sempre)
+const SOGLIA = 90;
+function scorrevole(riga, d) {
+  const nelCestino = !!d.cestino;
+  const dx = el('div', { class: 'fondo dx' + (nelCestino ? ' verde' : '') }, nelCestino ? '↩ ' + t('scorriRipristina') : '📁 ' + t('scorriSposta'));
+  const sx = el('div', { class: 'fondo sx' }, (nelCestino ? t('eliminaSempre') : t('scorriElimina')) + ' 🗑');
+  const box = el('div', { class: 'scorri' }, dx, sx, riga);
+  let x0 = 0, y0 = 0, dxx = 0, modo = null; // modo: null | 'oriz' | 'vert'
+  const sposta = (v) => {
+    riga.style.transform = v ? `translateX(${v}px)` : '';
+    dx.hidden = v <= 0; sx.hidden = v >= 0;
+    dx.classList.toggle('pronto', v > SOGLIA); sx.classList.toggle('pronto', v < -SOGLIA);
+  };
+  const torna = () => { riga.classList.add('anima'); sposta(0); setTimeout(() => riga.classList.remove('anima'), 220); };
+  riga.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dxx = 0; modo = null;
+    riga.classList.remove('anima');
+  }, { passive: true });
+  riga.addEventListener('touchmove', (e) => {
+    const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+    if (!modo) {
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      modo = Math.abs(mx) > Math.abs(my) * 1.2 ? 'oriz' : 'vert';
+    }
+    if (modo !== 'oriz') return;
+    if (e.cancelable) e.preventDefault();
+    dxx = Math.abs(mx) > SOGLIA ? Math.sign(mx) * (SOGLIA + (Math.abs(mx) - SOGLIA) * 0.35) : mx; // resistenza oltre la soglia
+    sposta(dxx);
+  }, { passive: false });
+  const fine = async () => {
+    if (modo !== 'oriz') { modo = null; return; }
+    modo = null;
+    riga._appenaScorso = true; setTimeout(() => (riga._appenaScorso = false), 350);
+    const v = dxx;
+    torna();
+    if (v > SOGLIA) await (nelCestino ? ripristinaDoc(d.numero) : scegliCartella(d.numero));
+    else if (v < -SOGLIA) await (nelCestino ? eliminaSempreDoc(d.numero) : cestinaDoc(d.numero));
+  };
+  riga.addEventListener('touchend', fine);
+  riga.addEventListener('touchcancel', () => { modo = null; torna(); });
+  riga.addEventListener('click', (e) => { if (riga._appenaScorso) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  sposta(0);
+  return box;
+}
+
+// finestra con l'elenco delle cartelle; "Nuova cartella…" la crea al volo
+function scegliCartella(n) {
+  const d = trova(n);
+  if (!d) return;
+  const dlg = $('dlgSposta');
+  $('spostaDoc').textContent = d.titolo || d.file;
+  const fatto = async (c) => {
+    dlg.close();
+    if (!c || c === d.cartella) return;
+    if (filtro.cartella && filtro.cartella !== d.cartella) filtro.cartella = c;
+    await salva(n, { cartella: c }, t('spostatoIn', { nome: c }));
+  };
+  $('sceltaCartelle').replaceChildren(
+    ...S.cartelle.map((c) => el('button', { type: 'button', class: c === d.cartella ? 'attuale' : '', onclick: () => fatto(c) },
+      c === S.cartellaDefault ? '📥' : '📁', c, c === d.cartella ? ' ✓' : '')),
+    el('button', { type: 'button', class: 'nuova', onclick: () => {
+      const c = (prompt(t('chiediNuovaCartella')) || '').trim();
+      if (c) fatto(c);
+    } }, '＋', t('nuovaCartellaOpzione')));
+  dlg.showModal();
+}
+
+async function cestinaDoc(n) {
+  const d = trova(n);
+  if (!d || !confirm(t('confermaCestino', { nome: d.titolo || d.file }))) return;
+  await A.modifica(n, { cestino: true });
+  if (selez === n) chiudiDocumento();
+  avviso(t('spostatoCestino'));
+  await ricarica();
+}
+async function ripristinaDoc(n) {
+  await A.modifica(n, { cestino: false });
+  avviso(t('ripristinato'));
+  await ricarica();
+}
+async function eliminaSempreDoc(n) {
+  const d = trova(n);
+  if (!d || !confirm(t('confermaEliminaSempre', { nome: d.titolo || d.file }))) return;
+  await A.eliminaDefinitivo([n]);
+  if (selez === n) chiudiDocumento();
+  avviso(t('eliminato'));
+  await ricarica();
 }
 
 // barra delle cartelle (iPhone): sempre visibile sopra l'elenco

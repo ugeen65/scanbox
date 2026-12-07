@@ -164,6 +164,23 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 }
 .sposta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sposta select { position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 16px; }
+/* swipe sulle righe: a destra = sposta in cartella, a sinistra = elimina */
+.scorri { position: relative; overflow: hidden; border-bottom: 1px solid var(--linea); }
+.scorri .riga { position: relative; z-index: 1; background: var(--sfondo); border-bottom: 0; touch-action: pan-y; }
+.scorri .riga.selez { background: var(--selez); }
+.scorri .riga.anima { transition: transform .2s ease; }
+.fondo { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 22px; color: #fff; font-weight: 600; font-size: 15px; gap: 8px; }
+.fondo.dx { background: var(--accento); justify-content: flex-start; }
+.fondo.sx { background: var(--pericolo); justify-content: flex-end; }
+.fondo.verde { background: #2e9e5b; }
+.fondo.pronto { filter: brightness(1.15); }
+.scelta-cartelle { display: grid; gap: 6px; max-height: 55vh; overflow-y: auto; }
+.scelta-cartelle button {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  border: 1px solid var(--linea); background: var(--sfondo); border-radius: 10px; padding: 11px 12px; font-size: 16px;
+}
+.scelta-cartelle button.attuale { border-color: var(--accento); color: var(--accento); font-weight: 600; }
+.scelta-cartelle button.nuova { border-style: dashed; color: var(--accento); }
 .filtri-attivi { padding: 6px 12px 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .filtri-attivi:empty { display: none; }
 .lista { overflow-y: auto; flex: 1; }
@@ -454,6 +471,17 @@ body.trascina .tendina { display: grid; }
       <p class="testo-info" id="bStato"></p>
     </div>
     <div class="dlg-piede"><span></span><button class="btn" value="chiudi" data-t="chiudi"></button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgSposta">
+  <form method="dialog">
+    <div class="dlg-testa" data-t="spostaIn"></div>
+    <div class="dlg-corpo">
+      <p class="testo-info" id="spostaDoc"></p>
+      <div class="scelta-cartelle" id="sceltaCartelle"></div>
+    </div>
+    <div class="dlg-piede"><span></span><button class="btn" value="" data-t="annulla"></button></div>
   </form>
 </dialog>
 
